@@ -1,6 +1,6 @@
 import { StyleSheet, FlatList } from 'react-native';
 import products from '@/assets/data/products';
-import ProductListItem from '@/src/components/ProductListItem';
+import ProductListItem from '@components/ProductListItem';
 import { View } from '@/src/components/Themed';
 
 export default function MenuScreen() {
