@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Expo React Native Development
 
-This is a React Native Expo project using file-based routing with TypeScript. Always use Expo CLI commands:
+This is a React Native Expo project using file-based routing with TypeScript:
 
 ```bash
 # Install dependencies
@@ -17,73 +17,66 @@ npm start
 
 # Run on specific platforms
 npm run ios        # iOS simulator
-npm run android    # Android emulator
-npm run web        # Web browser
+npm run android    # Android emulator  
+npm run web        # Web browser (expo start --web)
 
 # Run tests with watch mode
 npm test
 
-# Clean and reset Metro bundler cache (if needed)
+# Clean and reset Metro bundler cache
 npx expo start --clear
-```
 
-### iOS Native Development
+# Development server options
+npx expo start --tunnel      # Use tunnel for device testing
+npx expo start --localhost   # Local network only
+npx expo start --offline     # Offline mode
 
-When working with native iOS features, use the generated Xcode workspace:
-
-```bash
-# Install iOS dependencies (after npm install)
-cd ios && pod install && cd ..
-
-# Build iOS app
-xcodebuild -workspace ios/FoodOrdering.xcworkspace -scheme FoodOrdering -destination 'platform=iOS Simulator,name=iPhone 15' build
-
-# Clean iOS build
-xcodebuild clean -workspace ios/FoodOrdering.xcworkspace -scheme FoodOrdering
+# Fix dependency versions
+npx expo install --fix
 ```
 
 ## High-Level Architecture
 
 ### Project Structure
-This is a Food Ordering app built with Expo Router (React Native) featuring:
+Food Ordering app built with Expo Router featuring file-based navigation:
 
-1. **File-based Routing**: Uses Expo Router with `src/app/` directory structure
-   - `src/app/(tabs)/` - Tab navigation screens
-   - `src/app/_layout.tsx` - Root layout with theme provider
-   - `src/app/(tabs)/_layout.tsx` - Tab bar configuration
+**Navigation Architecture:**
+- `src/app/_layout.tsx` - Root layout with theme provider, font loading, and splash screen management
+- `src/app/(tabs)/_layout.tsx` - Tab navigation with FontAwesome icons and theme integration
+- `src/app/(tabs)/index.tsx` - Main menu screen displaying product grid
+- `src/app/(tabs)/two.tsx` - Second tab screen
+- `src/app/modal.tsx` - Modal presentation screen
+- `src/app/+not-found.tsx` - 404 error handling
 
-2. **Component Architecture**:
-   - **Themed Components**: `src/components/Themed.tsx` provides theming support
-   - **Product Components**: `ProductListItem.tsx` for displaying menu items
-   - **Utility Components**: Color scheme hooks and client-only value handling
+**Type System (`src/types.ts`):**
+- Complete food ordering domain models: Product, PizzaSize, CartItem, Order, OrderItem, OrderStatus, Profile
+- Order status workflow: 'New' → 'Cooking' → 'Delivering' → 'Delivered'
+- Cart management with product relations, sizes, and quantities
 
-3. **Type System**: Centralized TypeScript interfaces in `src/types.ts`:
-   - `Product` - Menu item structure
-   - `OrderItem` - Individual order items with product relations
-   - `Order` - Complete order with items and metadata
+**Component Architecture:**
+- `src/components/Themed.tsx` - Automatic dark/light theme components  
+- `src/components/ProductListItem.tsx` - Pizza product display with images, names, prices
+- Cross-platform utility hooks: `useColorScheme`, `useClientOnlyValue`
+- Path aliases configured: `@/*`, `@components/*`, `@assets/*`
 
-4. **Data Layer**: Static product data in `assets/data/products.ts` with sample pizza menu
+**Data Layer:**
+- `assets/data/products.ts` - Static pizza menu (10 items with AWS S3 images)
+- Products use external images from notjustdev-dummy.s3.us-east-2.amazonaws.com
 
-### Key Technologies
-- **Expo Router**: File-based navigation with TypeScript support
-- **React Native 0.79.5** with React 19.0.0
-- **TypeScript**: Strict mode enabled with path aliases (`@/*`)
-- **Expo Vector Icons**: FontAwesome icons for UI
-- **React Navigation**: Theme support with dark/light modes
-- **Jest**: Testing framework with Expo preset
+### Key Technologies & Configuration
+- **React Native 0.79.5** with **React 19.0.0** 
+- **Expo Router ~5.1.5** with experimental typed routes (`typedRoutes: true`)
+- **Expo SDK 53** with new architecture enabled (`newArchEnabled: true`)
+- **TypeScript 5.8.3** in strict mode with tsconfigPaths experiment
+- **React Navigation 7.1.6** theme provider integration
+- **Jest** with expo preset for testing
+- **dayjs 1.11.18** for date manipulation
 
-### Theme System
-- Automatic dark/light mode detection
-- Color constants in `src/constants/Colors.ts`
-- Theme-aware components using React Navigation's ThemeProvider
-- Custom `useColorScheme` hook for consistent theming
+### Platform Configuration
+- **iOS**: Supports tablets, bundle ID `com.anonymous.FoodOrdering`
+- **Android**: Edge-to-edge enabled with adaptive icon
+- **Web**: Metro bundler with static output
+- **Theme**: Automatic UI style with separate light/dark color schemes
 
-### Development Configuration
-- **Path Aliases**: `@/*` mapped to root directory
-- **Expo Config**: Supports iOS, Android, and web with adaptive icons
-- **TypeScript**: Extends Expo's base config with strict type checking
-- **New Architecture**: Enabled for React Native's new architecture
-- **Typed Routes**: Experimental typed routes enabled for better navigation
-
-### Current App State
-The app displays a basic menu screen with pizza products using `ProductListItem` components. Products are fetched from a static data file and displayed in a simple list format with images, names, and prices.
+### Current State
+App displays pizza menu in grid layout using FlatList and ProductListItem components. Two-tab structure with "Tab One" (code icon) showing products and "Tab Two" placeholder. Products render with external images, names, and formatted prices.
