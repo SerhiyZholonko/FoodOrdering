@@ -2,6 +2,7 @@ import { View, Text, Image, StyleSheet } from "react-native";
 import React from "react";
 import { useLocalSearchParams } from "expo-router";
 import products from "../../../assets/data/products";
+import { Stack } from "expo-router";
 
 const ProductDetailsScreen = () => {
     const { id } = useLocalSearchParams();
@@ -18,6 +19,8 @@ const ProductDetailsScreen = () => {
 
     return (
         <View style={styles.container}>
+             <Stack.Screen options={{ title: product.name }} />
+
             <Image 
                 source={{ uri: product.image || undefined }} 
                 style={styles.image}
